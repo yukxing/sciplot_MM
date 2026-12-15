@@ -1,7 +1,7 @@
 // SciPlot front end. All plotting happens in plotter.py (matplotlib via Pyodide);
 // this file handles the controls, file loading and the interactive overlay.
 
-const PY_VERSION = 43;          // bump with ?v= in index.html when plotter.py changes
+const PY_VERSION = 44;          // bump with ?v= in index.html when plotter.py changes
 const PREVIEW_DPI = 200;
 const LS_KEY = 'sciplot-settings';
 
@@ -810,6 +810,8 @@ function updateVisibility() {
   $('polspanRow').hidden = $('polstyle').value !== 'quarter';
   $('vecRows').hidden = !$('vector').checked || radial;
   $('histRows').hidden = !hist;
+  $('histfillcustom').hidden = $('histfill').value !== 'custom';
+  $('binedgecustom').hidden = $('binedge').value !== 'custom';
   $('binwidthRow').hidden = $('binmode').value !== 'width';
   $('binsRow').hidden = $('binmode').value !== 'count';
   const hc = hist && $('histcolor').value !== '';
@@ -887,7 +889,7 @@ function getConfig({ withExcluded = true } = {}) {
 function applyConfig(c, opts = {}) {
   const cols = {};
   // Older projects and panels have no custom major tick settings.
-  for (const id of ['xmajorstep', 'ymajorstep']) if (!(id in c)) $(id).value = '';
+  for (const id of ['xmajorstep', 'ymajorstep', 'histfill', 'histfillalpha', 'binedgew']) if (!(id in c)) $(id).value = '';
   for (const el of cfgEls()) {
     if (!(el.id in c) || el.id === 'x') continue;
     if (el.hasAttribute('data-col')) { cols[el.id] = c[el.id]; continue; }

@@ -1471,10 +1471,20 @@ def _hist(ax, fig, df, c, series, colors, msgs):
     if colorby and len(series) > 1:
         msgs.append("Colouring bins by a variable uses the first series only")
     ec = c.get("binedge", "black")
-    ec = None if ec == "none" else ec
+    ec = c.get("binedgecustom") or "#777777" if ec == "custom" else ec
+    ec = "none" if ec == "none" else ec
+    fill = c.get("histfill") or None
+    if fill == "custom":
+        fill = c.get("histfillcustom") or "#729fc5"
+    opacity = _num(c.get("histfillalpha"))
+    edgewidth = _num(c.get("binedgew"))
+    edgewidth = 0.5 if edgewidth is None or not np.isfinite(edgewidth) else float(np.clip(edgewidth, 0, 5))
+    def face(color, default=1):
+        a = default if opacity is None or not np.isfinite(opacity) else float(np.clip(opacity, 0, 1))
+        return matplotlib.colors.to_rgba(color, a)
     for i, (s, v) in enumerate(zip(series, vals)):
         lbl = s.get("label") or s["y"]
-        col = colors[i]
+        col = fill or colors[i]
         counts, _ = np.histogram(v.values, edges)
         h = counts / (counts.sum() * widths) if density and counts.sum() else counts.astype(float)
         if colorby and i == 0:
@@ -1495,15 +1505,15 @@ def _hist(ax, fig, df, c, series, colors, msgs):
             norm = matplotlib.colors.Normalize(lo, hi if hi > lo else lo + 1)
             cmap = _cmap(c.get("cmap", "viridis"))
             fc = [cmap(norm(sv)) if np.isfinite(sv) else "0.85" for sv in stat]
-            ax.bar(edges[:-1], h, width=widths, align="edge", color=fc, edgecolor=ec,
-                   linewidth=0.5, label=lbl, zorder=2)
+            ax.bar(edges[:-1], h, width=widths, align="edge", color=[face(x) for x in fc], edgecolor=ec,
+                   linewidth=edgewidth, label=lbl, zorder=2)
             sm = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
             cb = _colorbar(fig, ax, sm, c)
             cb.set_label(c.get("huelabel") or f"{c.get('histstat', 'mean')} {colorby}")
             cb.outline.set_linewidth(0.6)
         elif len(series) == 1 or c.get("histmulti", "step") == "overlay":
-            ax.bar(edges[:-1], h, width=widths, align="edge", color=col, edgecolor=ec,
-                   linewidth=0.5, alpha=1 if len(series) == 1 else 0.5, label=lbl, zorder=2)
+            ax.bar(edges[:-1], h, width=widths, align="edge", color=face(col, 1 if len(series) == 1 else 0.5), edgecolor=ec,
+                   linewidth=edgewidth, label=lbl, zorder=2)
         else:
             ax.stairs(h, edges, color=col, linewidth=c.get("linewidth", 1.2), label=lbl, zorder=2)
         if c.get("histkde"):

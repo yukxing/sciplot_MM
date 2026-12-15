@@ -91,6 +91,15 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - Commit: [ae0b532](https://github.com/yukxing/sciplot_MM/commit/ae0b532a9f9b178565fe1cfac9bbfd27c0ab1e1d).
 - Limitations: existing label-based visibility keys are shared across groups with identical labels; shared multi-panel legend controls require further review.
 
+## Feature 005 — Custom histogram appearance
+
+- Date: 2026-12-15
+- Status: Implemented; browser validation pending
+- Upstream status: Not submitted
+- Changes: preset and custom fill colours, independent fill opacity, custom bin edge colour and width. Existing series colours and automatic opacity remain defaults. Bin-statistic colouring retains precedence; outline-only series retain their line width control.
+- Files: index.html, app.js, plotter.py.
+- Validation pending: single and multiple series, bin-statistic colours, saved projects and export.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.
