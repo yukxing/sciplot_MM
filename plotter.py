@@ -2238,7 +2238,12 @@ def _radial(ax, fig, df, c, series, colors, msgs, points, extra):
 def _legkey(label):
     """A legend entry's identity, ignoring the numbers in it (so a hidden "mean = 1.42" stays
     hidden when the value changes)."""
-    return re.sub(r"[-+−]?\d[\d.,]*(?:[eE][-+]?\d+)?", "#", str(label)).strip()
+    label = str(label).strip()
+    # Only normalise generated statistical values, not numeric sample IDs.
+    match = re.search(r"(?:^|:\s*)(?:y|mean|median|wtd mean|mean ± \d+ SD|min–max)\s*=\s*", label)
+    if match:
+        return label[:match.end()] + re.sub(r"[-+−]?\d[\d.,]*(?:[eE][-+]?\d+)?", "#", label[match.end():])
+    return label
 
 
 def _legend(fig, ax, c, series, extra):
@@ -2261,14 +2266,15 @@ def _legend(fig, ax, c, series, extra):
         extra = [e for e in extra if "=" in e[1]]    # e.g. "line length ∝ Dpar (longest = 3.87)"
         if leg in ("below", "outside"):
             leg = "best"
-    h += [e[0] for e in extra]
-    l += [e[1] for e in extra]
-    # every entry is offered under Colour → Legend → Items; unticked ones are left out
-    ax._sp_legend_items = list(dict.fromkeys(l))
+    # Filter base entries and mapped entries separately before layout.
+    ax._sp_legend_items = list(dict.fromkeys(l + [e[1] for e in extra]))
     hide = set(c.get("legendhide") or [])
     if hide:
         keep = [k for k, ll in enumerate(l) if _legkey(ll) not in hide]
         h, l = [h[k] for k in keep], [l[k] for k in keep]
+        extra = [e for e in extra if _legkey(e[1]) not in hide]
+    h += [e[0] for e in extra]
+    l += [e[1] for e in extra]
     if c.get("_multi") and leg in ("below", "outside") or (c.get("_multi") and leg == "best" and (extra or ax.name == "polar")):
         if not h:
             return
