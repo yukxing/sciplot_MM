@@ -80,6 +80,16 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - [Independent fix](https://github.com/yukxing/sciplot_MM/commit/58bb298f3f9b3c8a5a70c186d79f9d0734723289)
 - [YX integration](https://github.com/yukxing/sciplot_MM/commit/15bc2fa5d5df994193e4e35db0914e1dac0bd992)
 
+## Features 003–004 — Collapsible legend groups and combined colour/shape keys
+
+- Date: 2026-12-15
+- Status: Implemented; browser validation pending
+- Upstream status: Not submitted
+- Changes: collapse mapped legend groups by default, allow group and individual visibility controls, combine categorical colour and shape keys when their source column and category sets match.
+- Files: plotter.py, app.js, index.html.
+- Validation pending: group expansion, partial selection, restore, combined symbols, distinct mapping columns, open markers, shared legends and exports.
+- Limitations: existing label-based visibility keys are shared across groups with identical labels; shared multi-panel legend controls require further review.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.

@@ -1,7 +1,7 @@
 // SciPlot front end. All plotting happens in plotter.py (matplotlib via Pyodide);
 // this file handles the controls, file loading and the interactive overlay.
 
-const PY_VERSION = 42;          // bump with ?v= in index.html when plotter.py changes
+const PY_VERSION = 43;          // bump with ?v= in index.html when plotter.py changes
 const PREVIEW_DPI = 200;
 const LS_KEY = 'sciplot-settings';
 
@@ -1741,19 +1741,42 @@ function ssNamePlaceholder() { $('ssexpname').placeholder = `${baseName()}_runni
 
 // legend entries the user has unticked (Figure → Legend → Items in the legend)
 var legendHide = new Set();
+var legendExpanded = new Set();
 function buildLegendItems(items) {
   const seen = new Set();
-  const list = (items || []).filter((it) => !seen.has(it.key) && seen.add(it.key));
-  // keep hidden entries listed so they can be ticked back on
-  [...legendHide].forEach((k) => { if (!seen.has(k)) list.push({ label: k.replace(/#/g, '…'), key: k }); });
-  $('legendItemsBox').hidden = !list.length;
-  $('legendItems').innerHTML = list.map((it) =>
-    `<label class="check" title="${esc(it.label)}"><input type="checkbox" data-key="${esc(it.key)}" ${legendHide.has(it.key) ? '' : 'checked'}> ${esc(it.label)}</label>`).join('');
+  const check = (it) => {
+    seen.add(it.key);
+    return `<label class="check" title="${esc(it.label)}"><input type="checkbox" data-key="${esc(it.key)}" ${legendHide.has(it.key) ? '' : 'checked'}> ${esc(it.label)}</label>`;
+  };
+  const groups = new Map(), plain = [];
+  for (const it of items || []) {
+    if (!it.children) { plain.push(it); continue; }
+    if (!groups.has(it.key)) groups.set(it.key, {...it, children: []});
+    const g = groups.get(it.key);
+    for (const child of it.children) if (!g.children.some(x => x.key === child.key)) g.children.push(child);
+  }
+  let html = plain.filter(it => !seen.has(it.key)).map(check).join('');
+  for (const g of groups.values()) {
+    const keys = [g.key, ...g.children.map(x => x.key)];
+    keys.forEach(k => seen.add(k));
+    const all = keys.every(k => !legendHide.has(k));
+    const some = keys.some(k => !legendHide.has(k));
+    html += `<details data-group="${esc(g.key)}" ${legendExpanded.has(g.key) ? 'open' : ''}><summary style="cursor:pointer"><label class="check" style="display:inline-flex"><input type="checkbox" data-group-keys="${esc(JSON.stringify(keys))}" data-partial="${some && !all ? '1' : '0'}" ${all ? 'checked' : ''}> ${esc(g.label)}</label></summary><div style="padding-left:18px">${check(g)}${g.children.map(check).join('')}</div></details>`;
+  }
+  for (const k of legendHide) if (!seen.has(k)) html += check({label:k.replace(/#/g,'…'),key:k});
+  $('legendItemsBox').hidden = !html;
+  $('legendItems').innerHTML = html;
+  $('legendItems').querySelectorAll('[data-partial="1"]').forEach(el => el.indeterminate = true);
+  $('legendItems').querySelectorAll('details').forEach(el => el.addEventListener('toggle', () => {
+    if (el.open) legendExpanded.add(el.dataset.group); else legendExpanded.delete(el.dataset.group);
+  }));
 }
 $('legendItems').addEventListener('change', (e) => {
-  const k = e.target.dataset.key;
-  if (!k) return;
-  if (e.target.checked) legendHide.delete(k); else legendHide.add(k);
+  const keys = e.target.dataset.groupKeys ? JSON.parse(e.target.dataset.groupKeys) : [e.target.dataset.key];
+  for (const k of keys) {
+    if (!k) continue;
+    if (e.target.checked) legendHide.delete(k); else legendHide.add(k);
+  }
   scheduleRender(0);
 });
 

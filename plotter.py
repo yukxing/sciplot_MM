@@ -588,11 +588,14 @@ class Mapping:
         """Extra legend entries for categorical hue, size and shape."""
         H = []
         title = lambda t: (Rectangle((0, 0), 0, 0, fill=False, edgecolor="none", visible=False), t)
+        combined = (self.hue and not self.hue["continuous"] and self.style
+                    and self.hue["col"] == self.style["col"]
+                    and set(self.hue["cats"]) == set(self.style["cats"]))
         if self.hue and not self.hue["continuous"]:
             H.append(title(self.hue["col"]))
             for k in self.hue["cats"]:
                 col = self.hue["colors"][k]
-                H.append((Line2D([], [], linestyle="none", marker="o", markersize=base_ms,
+                H.append((Line2D([], [], linestyle="none", marker=self.style["markers"][k] if combined else "o", markersize=base_ms,
                                  markerfacecolor="white" if open_m else col, markeredgecolor=col), k))
         if self.size:
             s = self.size
@@ -607,7 +610,7 @@ class Mapping:
                 for k in s["cats"]:
                     H.append((Line2D([], [], linestyle="none", marker="o", color="0.45",
                                      markersize=s["sizes"][k]), k))
-        if self.style:
+        if self.style and not combined:
             H.append(title(self.style["col"]))
             for k in self.style["cats"]:
                 H.append((Line2D([], [], linestyle="none", marker=self.style["markers"][k],
@@ -2267,7 +2270,17 @@ def _legend(fig, ax, c, series, extra):
         if leg in ("below", "outside"):
             leg = "best"
     # Filter base entries and mapped entries separately before layout.
-    ax._sp_legend_items = list(dict.fromkeys(l + [e[1] for e in extra]))
+    ax._sp_legend_items = list(dict.fromkeys(l))
+    ax._sp_legend_groups = []
+    group = None
+    for handle, label in extra:
+        if isinstance(handle, Rectangle):
+            group = {"label": label, "children": []}
+            ax._sp_legend_groups.append(group)
+        elif group is not None:
+            group["children"].append(label)
+        else:
+            ax._sp_legend_items.append(label)
     hide = set(c.get("legendhide") or [])
     if hide:
         keep = [k for k, ll in enumerate(l) if _legkey(ll) not in hide]
@@ -2638,7 +2651,11 @@ META_KEY = {"png": "SciPlot", "svg": "Description", "pdf": "Subject"}
 
 def _legend_items(ax):
     items = getattr(ax, "_sp_legend_items", None) or []
-    return [{"label": l, "key": _legkey(l)} for l in items if l and not l.startswith("_")]
+    out = [{"label": l, "key": _legkey(l)} for l in items if l and not l.startswith("_")]
+    for group in getattr(ax, "_sp_legend_groups", []):
+        out.append({"label": group["label"], "key": _legkey(group["label"]),
+                    "children": [{"label": l, "key": _legkey(l)} for l in group["children"]]})
+    return out
 
 
 def render(cfg_json, fmt="png", dpi=200, meta=""):
