@@ -83,11 +83,12 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 ## Features 003–004 — Collapsible legend groups and combined colour/shape keys
 
 - Date: 2026-12-15
-- Status: Implemented; browser validation pending
+- Status: Initial browser validation passed (user confirmed; collapsed controls and combined coloured markers visible).
 - Upstream status: Not submitted
 - Changes: collapse mapped legend groups by default, allow group and individual visibility controls, combine categorical colour and shape keys when their source column and category sets match.
 - Files: plotter.py, app.js, index.html.
-- Validation pending: group expansion, partial selection, restore, combined symbols, distinct mapping columns, open markers, shared legends and exports.
+- Validation: collapsed controls and combined symbols confirmed in scatter plot; detailed toggle behaviour, distinct mapping columns, open markers, shared legends and exports remain undocumented or untested.
+- Commit: [ae0b532](https://github.com/yukxing/sciplot_MM/commit/ae0b532a9f9b178565fe1cfac9bbfd27c0ab1e1d).
 - Limitations: existing label-based visibility keys are shared across groups with identical labels; shared multi-panel legend controls require further review.
 
 ## Contribution workflow
