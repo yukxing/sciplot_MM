@@ -1,7 +1,7 @@
 // SciPlot front end. All plotting happens in plotter.py (matplotlib via Pyodide);
 // this file handles the controls, file loading and the interactive overlay.
 
-const PY_VERSION = 45;          // bump with ?v= in index.html when plotter.py changes
+const PY_VERSION = 46;          // bump with ?v= in index.html when plotter.py changes
 const PREVIEW_DPI = 200;
 const LS_KEY = 'sciplot-settings';
 
@@ -810,6 +810,7 @@ function updateVisibility() {
   $('polspanRow').hidden = $('polstyle').value !== 'quarter';
   $('vecRows').hidden = !$('vector').checked || radial;
   $('histRows').hidden = !hist;
+  $('subHistUncertainty').hidden = !hist;
   $('histuncStyle').hidden = $('histunc').value === 'none';
   $('histblurRows').hidden = !$('histblur').checked;
   $('histblurValue').hidden = $('histblursource').value === 'column';

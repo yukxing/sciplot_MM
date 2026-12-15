@@ -1467,14 +1467,47 @@ def _hist_option(c, key, default, lo, hi):
 
 
 def _hist_count_interval(counts, method):
-    from scipy.stats import chi2
     k = np.asarray(counts, float)
     n = k.sum()
     if method == "p1":
         d = np.sqrt(k)
         return np.maximum(0, k-d), k+d
     if method == "p95":
-        return np.where(k > 0, chi2.ppf(.025, 2*np.maximum(k, 1))/2, 0), chi2.ppf(.975, 2*(k+1))/2
+        # Garwood bounds by inversion of the Poisson CDF, without SciPy.
+        # Sum relative to the largest term to avoid underflow.
+        import math
+        def cdf(m, lam):
+            if lam <= 0:
+                return 1.0
+            mode = min(m, int(lam))
+            peak = -lam + mode*math.log(lam) - math.lgamma(mode+1)
+            total = term = 1.0
+            for i in range(mode, 0, -1):
+                term *= i/lam
+                total += term
+                if term < total*1e-16:
+                    break
+            term = 1.0
+            for i in range(mode+1, m+1):
+                term *= lam/i
+                total += term
+                if term < total*1e-16:
+                    break
+            return min(1.0, math.exp(peak)*total)
+        def invert(m, target):
+            lo, hi = 0.0, max(1.0, m+1.0)
+            while cdf(m, hi) > target:
+                hi *= 2
+            for _ in range(55):
+                mid = (lo+hi)/2
+                if cdf(m, mid) > target:
+                    lo = mid
+                else:
+                    hi = mid
+            return (lo+hi)/2
+        bounds = {int(v): (invert(int(v)-1, .975) if v else 0.0,
+                           invert(int(v), .025)) for v in np.unique(k)}
+        return tuple(np.array([bounds[int(v)][i] for v in k]) for i in (0, 1))
     if n <= 0:
         return None
     if method == "b1":

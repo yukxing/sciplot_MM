@@ -243,27 +243,7 @@
           </details>
           <label class="check"><input type="checkbox" id="density" data-cfg> Normalise (density)</label>
           <label class="check"><input type="checkbox" id="histkde" data-cfg> Overlay KDE curve</label>
-          <details class="sub" id="subHistUncertainty"><summary>Uncertainty</summary>
-<div class="row"><label for="histunc">Counting uncertainty</label><select id="histunc" data-cfg ><option value="none">None</option><option value="p1">Poisson (1σ)</option><option value="p95">Poisson (95% CI)</option><option value="b1">Binomial (1σ)</option><option value="b95">Binomial (95% CI)</option></select></div>
-<div id="histuncStyle" hidden>
-<div class="row"><label for="histunccolor">Error bar colour</label><input type="color" id="histunccolor" data-cfg value="#555555"></div>
-<div class="row"><label for="histuncwidth">Line width (pt)</label><input type="number" id="histuncwidth" data-cfg value="0.8" min="0" max="6" step="0.1"></div>
-<div class="row"><label for="histunccap">Cap size (pt)</label><input type="number" id="histunccap" data-cfg value="2" min="0" max="10" step="0.5"></div>
-<div class="row"><label for="histuncalpha">Opacity</label><input type="number" id="histuncalpha" data-cfg value="1" min="0" max="1" step="0.05"></div>
-</div>
-<label class="check"><input type="checkbox" id="histblur" data-cfg> Overlay uncertainty-aware KDE</label>
-<div id="histblurRows" hidden>
-<div class="row"><label for="histblursource">Measurement uncertainty</label><select id="histblursource" data-cfg ><option value="constant">Constant absolute</option><option value="relative">Relative (%)</option><option value="column">Uncertainty column</option></select></div>
-<div id="histblurValue"><div class="row"><label for="histblurvalue">Uncertainty value</label><input type="number" id="histblurvalue" data-cfg value="0.1" min="0" max="1000000000000" step="0.01"></div></div>
-<div id="histblurColumn" hidden><div class="row"><label for="histblurcol">Uncertainty column</label><select id="histblurcol" data-cfg data-col></select></div></div>
-<div class="row"><label for="histblurlevel">Input uncertainty</label><select id="histblurlevel" data-cfg ><option value="1">1σ</option><option value="2">2σ</option></select></div>
-<div class="row"><label for="histblurbw">Bandwidth adjustment</label><input type="number" id="histblurbw" data-cfg value="1" min="0.01" max="100" step="0.1"></div>
-<div class="row"><label for="histblurcolor">Line colour</label><input type="color" id="histblurcolor" data-cfg value="#d55e00"></div>
-<div class="row"><label for="histblurwidth">Line width (pt)</label><input type="number" id="histblurwidth" data-cfg value="1.5" min="0" max="6" step="0.1"></div>
-<div class="row"><label for="histblurls">Line style</label><select id="histblurls" data-cfg ><option value="--">Dashed</option><option value="-">Solid</option><option value=":">Dotted</option><option value="-.">Dash-dot</option></select></div>
-<div class="row"><label for="histbluralpha">Opacity</label><input type="number" id="histbluralpha" data-cfg value="1" min="0" max="1" step="0.05"></div>
-<p class="hint">Gaussian measurement errors broaden the KDE; this is not a deconvolution. Invalid uncertainties are omitted from this curve only.</p>
-</div></details>
+
           <div class="row"><label for="histcolor">Colour bins by</label><select id="histcolor" data-cfg data-col></select></div>
           <div class="row" id="histstatRow" hidden><label for="histstat">using the</label>
             <select id="histstat" data-cfg><option value="mean">mean</option><option value="median">median</option><option value="min">minimum</option><option value="max">maximum</option><option value="std">std. deviation</option></select></div>
@@ -321,6 +301,27 @@
         </div>
         </div>
       </details>
+          <details class="sec" id="subHistUncertainty" hidden><summary>Uncertainty</summary>
+<div class="row"><label for="histunc">Counting uncertainty</label><select id="histunc" data-cfg ><option value="none">None</option><option value="p1">Poisson (1σ)</option><option value="p95">Poisson (95% CI)</option><option value="b1">Binomial (1σ)</option><option value="b95">Binomial (95% CI)</option></select></div>
+<div id="histuncStyle" hidden>
+<div class="row"><label for="histunccolor">Error bar colour</label><input type="color" id="histunccolor" data-cfg value="#555555"></div>
+<div class="row"><label for="histuncwidth">Line width (pt)</label><input type="number" id="histuncwidth" data-cfg value="0.8" min="0" max="6" step="0.1"></div>
+<div class="row"><label for="histunccap">Cap size (pt)</label><input type="number" id="histunccap" data-cfg value="2" min="0" max="10" step="0.5"></div>
+<div class="row"><label for="histuncalpha">Opacity</label><input type="number" id="histuncalpha" data-cfg value="1" min="0" max="1" step="0.05"></div>
+</div>
+<label class="check"><input type="checkbox" id="histblur" data-cfg> Overlay uncertainty-aware KDE</label>
+<div id="histblurRows" hidden>
+<div class="row"><label for="histblursource">Measurement uncertainty</label><select id="histblursource" data-cfg ><option value="constant">Constant absolute</option><option value="relative">Relative (%)</option><option value="column">Uncertainty column</option></select></div>
+<div id="histblurValue"><div class="row"><label for="histblurvalue">Uncertainty value</label><input type="number" id="histblurvalue" data-cfg value="0.1" min="0" max="1000000000000" step="0.01"></div></div>
+<div id="histblurColumn" hidden><div class="row"><label for="histblurcol">Uncertainty column</label><select id="histblurcol" data-cfg data-col></select></div></div>
+<div class="row"><label for="histblurlevel">Input uncertainty</label><select id="histblurlevel" data-cfg ><option value="1">1σ</option><option value="2">2σ</option></select></div>
+<div class="row"><label for="histblurbw">Bandwidth adjustment</label><input type="number" id="histblurbw" data-cfg value="1" min="0.01" max="100" step="0.1"></div>
+<div class="row"><label for="histblurcolor">Line colour</label><input type="color" id="histblurcolor" data-cfg value="#d55e00"></div>
+<div class="row"><label for="histblurwidth">Line width (pt)</label><input type="number" id="histblurwidth" data-cfg value="1.5" min="0" max="6" step="0.1"></div>
+<div class="row"><label for="histblurls">Line style</label><select id="histblurls" data-cfg ><option value="--">Dashed</option><option value="-">Solid</option><option value=":">Dotted</option><option value="-.">Dash-dot</option></select></div>
+<div class="row"><label for="histbluralpha">Opacity</label><input type="number" id="histbluralpha" data-cfg value="1" min="0" max="1" step="0.05"></div>
+<p class="hint">Gaussian measurement errors broaden the KDE; this is not a deconvolution. Invalid uncertainties are omitted from this curve only.</p>
+</div></details>
       </div>
       <div class="ttpane" data-tt="stats" hidden>
       <details class="sec" id="sec-stats" open>
@@ -944,6 +945,6 @@
       Source and issues: <a href="https://github.com/malcmcmreal/sciplot">github.com/malcmcmreal/sciplot</a>.</p>
   </footer>
 
-  <script type="module" src="app.js?v=61"></script>
+  <script type="module" src="app.js?v=62"></script>
 </body>
 </html>

@@ -109,6 +109,13 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - Defaults off; count/density scaling supported. No browser, numerical or export tests completed.
 - Upstream status: Not submitted; separate PR branches pending.
 
+## Fix — Histogram uncertainty runtime and layout
+
+- Date: 2026-12-15
+- Removed SciPy dependency from counting intervals; Garwood bounds now use numerical Poisson CDF inversion.
+- Moved Uncertainty to the bottom of Plot, visible for histograms only.
+- Browser and numerical validation pending.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.
