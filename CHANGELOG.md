@@ -47,6 +47,39 @@ No automated regression suite or comprehensive browser test has been completed. 
 
 Compare against current upstream before submission, resolve overlapping changes, complete relevant validation, and prepare a focused pull request. No pull request has been opened.
 
+## Fix 002 — Individual legend item visibility
+
+- Date: 2026-12-15
+- Status: Implemented; browser validation pending
+- Upstream status: Not submitted
+- Feature branch: [fix/legend-item-visibility](https://github.com/yukxing/sciplot_MM/tree/fix/legend-item-visibility)
+
+### Motivation
+
+Numeric sample IDs collapsed into identical legend keys. Hiding mapped entries could incorrectly remove a regression label because the layout reused unfiltered mapped entries.
+
+### Changes
+
+- Preserve literal sample IDs; normalise changing values only for recognised statistical labels.
+- Filter base and mapped legend entries separately before layout.
+- Update UI help and asset versions.
+- Files: `plotter.py`, `app.js`, `index.html`.
+
+### Validation
+
+- [ ] All nine sample IDs appear independently.
+- [ ] Hide and restore a sample, mapped title and regression label independently.
+- [ ] Data points and regression line remain unchanged.
+- [ ] Test old saved hidden keys, other statistical labels, shared legends and export.
+- [ ] Compare current upstream before PR.
+
+Existing saved hidden keys that previously collapsed numeric IDs may need to be cleared. No browser or automated tests have been completed for this fix.
+
+### Commits
+
+- [Independent fix](https://github.com/yukxing/sciplot_MM/commit/58bb298f3f9b3c8a5a70c186d79f9d0734723289)
+- [YX integration](https://github.com/yukxing/sciplot_MM/commit/15bc2fa5d5df994193e4e35db0914e1dac0bd992)
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.
