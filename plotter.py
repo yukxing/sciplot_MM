@@ -2426,6 +2426,35 @@ def _hide_axes(ax, c):
         ax.set_ylabel("")
 
 
+class _SafeMajorLocator(matplotlib.ticker.MultipleLocator):
+    """Fixed interval, with automatic fallback if a changed view would create too many ticks."""
+    def __init__(self, step):
+        super().__init__(step)
+        self._sp_step = step
+
+    def tick_values(self, vmin, vmax):
+        if abs(vmax - vmin) / self._sp_step > 60:
+            return matplotlib.ticker.MaxNLocator(nbins=8).tick_values(vmin, vmax)
+        return super().tick_values(vmin, vmax)
+
+
+def _major_ticks(ax, c, kind, msgs):
+    for name, axis in (("x", ax.xaxis), ("y", ax.yaxis)):
+        raw = c.get(name + "majorstep")
+        if raw in (None, ""):
+            continue
+        step = _num(raw)
+        if step is None or not np.isfinite(step) or step <= 0:
+            msgs.append(f"{name.upper()} major tick interval must be positive; using automatic ticks.")
+            continue
+        if axis.get_scale() != "linear" or axis.get_units() is not None or (name == "x" and kind in CATEGORICAL):
+            continue
+        lo, hi = axis.get_view_interval()
+        if abs(hi - lo) / step > 60:
+            msgs.append(f"{name.upper()} major tick interval is too small; using automatic ticks.")
+        axis.set_major_locator(_SafeMajorLocator(step))
+
+
 def draw_panel(fig, ax, c, df, groups):
     """Draw one plot (all of a panel's settings) into existing axes. Returns (msgs, points)."""
     msgs, points, extra = [], [], []
@@ -2524,6 +2553,7 @@ def draw_panel(fig, ax, c, df, groups):
         ax.invert_xaxis()
     if c.get("yinvert"):
         ax.invert_yaxis()
+    _major_ticks(ax, c, kind, msgs)
     if c.get("minor", True):
         if kind not in CATEGORICAL and ax.get_xscale() == "linear":
             ax.xaxis.set_minor_locator(AutoMinorLocator())

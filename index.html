@@ -443,6 +443,11 @@
           <summary>Ticks &amp; grid</summary>
         <label class="check"><input type="checkbox" id="minor" data-cfg checked> Minor ticks</label>
         <div class="row"><label for="grid">Grid</label><select id="grid" data-cfg><option value="none">None</option><option value="major">Major</option><option value="both">Major + minor</option></select></div>
+        <div id="majorTickRows">
+          <div class="row"><label for="xmajorstep">X major tick interval</label><input type="number" id="xmajorstep" data-cfg min="0" step="any" placeholder="auto"></div>
+          <div class="row"><label for="ymajorstep">Y major tick interval</label><input type="number" id="ymajorstep" data-cfg min="0" step="any" placeholder="auto"></div>
+          <p class="hint">Linear numeric axes only. Leave blank for automatic ticks.</p>
+        </div>
         <div class="row"><label for="xrot">X tick angle</label><input type="number" id="xrot" data-cfg value="0" step="15" min="0" max="90"></div>
         </details>
         <label class="check"><input type="checkbox" id="despine" data-cfg> Remove top and right axes (despine)</label>

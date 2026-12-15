@@ -99,6 +99,10 @@ Each panel can plot a different sheet of the workbook: activate the panel, then 
 
 Each panel can also hide its own X axis, Y axis or both, and set its own size (Figure → Panels → *This panel's size*): how many columns and rows it spans (e.g. one wide panel across the top) and a fixed height ÷ width. **Column widths** and **Row heights** under Figure layout take relative values such as `2, 1`. Exports, saved plots and `.sciplot` projects store the whole figure. The group-summary CSV gains a `panel` column.
 
+## Custom major tick intervals
+
+Under **Axes → Ticks & grid**, set X or Y major tick interval for linear numeric axes. Leave blank for automatic ticks. Intervals are measured in the original axis units, with ticks at multiples of the interval. Logarithmic, categorical, polar and radial axes retain their existing tick behaviour. Very small intervals that would create more than about 60 ticks fall back to automatic spacing.
+
 ## Subsampling tab
 
 A second tab for "how many measurements do I need?" figures. Values are drawn in a random order (without replacement) and the plot shows the **running mean** or **running 2σ** (2 × sample SD) of the first *n* as measurements are added:

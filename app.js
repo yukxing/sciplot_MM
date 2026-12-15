@@ -772,6 +772,7 @@ function updateVisibility() {
   $('radtopRow').hidden = $('radtrans').value !== 'log';
   $('radrelRow').hidden = $('radtrans').value !== 'log' || !$('radtop').checked;
   $('radAxesHint').hidden = !radial;
+  $('majorTickRows').hidden = radial || polar;
   $('xmin').disabled = radial; $('xmin').placeholder = radial ? '0' : 'min';
   {   // a radial plot has no statistics lines, fits or vectors; its series are ages ± errors
     const st = document.querySelector('#plotTabs button[data-tt="stats"]');
@@ -885,6 +886,8 @@ function getConfig({ withExcluded = true } = {}) {
 
 function applyConfig(c, opts = {}) {
   const cols = {};
+  // Older projects and panels have no custom major tick settings.
+  for (const id of ['xmajorstep', 'ymajorstep']) if (!(id in c)) $(id).value = '';
   for (const el of cfgEls()) {
     if (!(el.id in c) || el.id === 'x') continue;
     if (el.hasAttribute('data-col')) { cols[el.id] = c[el.id]; continue; }
