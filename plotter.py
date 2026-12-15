@@ -1461,6 +1461,73 @@ def _kde_curve(v, edges, bw_adjust, scale):
     return xs, dens * scale
 
 
+def _hist_option(c, key, default, lo, hi):
+    value = _num(c.get(key))
+    return default if value is None or not np.isfinite(value) else float(np.clip(value, lo, hi))
+
+
+def _hist_count_interval(counts, method):
+    from scipy.stats import chi2
+    k = np.asarray(counts, float)
+    n = k.sum()
+    if method == "p1":
+        d = np.sqrt(k)
+        return np.maximum(0, k-d), k+d
+    if method == "p95":
+        return np.where(k > 0, chi2.ppf(.025, 2*np.maximum(k, 1))/2, 0), chi2.ppf(.975, 2*(k+1))/2
+    if n <= 0:
+        return None
+    if method == "b1":
+        d = np.sqrt(k*(1-k/n))
+        return np.maximum(0, k-d), np.minimum(n, k+d)
+    if method == "b95":
+        z = 1.959963984540054
+        q = k/n
+        centre = (q+z*z/(2*n))/(1+z*z/n)
+        half = z*np.sqrt(q*(1-q)/n+z*z/(4*n*n))/(1+z*z/n)
+        return np.maximum(0, (centre-half)*n), np.minimum(n, (centre+half)*n)
+    return None
+
+
+def _hist_blur_curve(v, df, c, edges, density, msgs):
+    x = v.to_numpy(dtype=float)
+    source = c.get("histblursource", "constant")
+    if source == "column":
+        col = c.get("histblurcol")
+        if col not in df.columns:
+            msgs.append("Uncertainty-aware KDE: select an uncertainty column.")
+            return None, None
+        sig = pd.to_numeric(df.loc[v.index, col], errors="coerce").to_numpy(dtype=float)
+    else:
+        value = _num(c.get("histblurvalue"))
+        if value is None or not np.isfinite(value) or value < 0:
+            msgs.append("Uncertainty-aware KDE: enter a non-negative uncertainty.")
+            return None, None
+        sig = np.abs(x)*value/100 if source == "relative" else np.full(len(x), value)
+    sig = sig / (2 if str(c.get("histblurlevel")) == "2" else 1)
+    ok = np.isfinite(x) & np.isfinite(sig) & (sig >= 0)
+    if not ok.all():
+        msgs.append(f"Uncertainty-aware KDE: {int((~ok).sum())} invalid rows omitted.")
+    x, sig = x[ok], sig[ok]
+    if not len(x):
+        return None, None
+    bw = (1.06*np.std(x, ddof=1)*len(x)**(-.2) if len(x)>1 else 0)
+    bw *= _hist_option(c, "histblurbw", 1, .01, 100)
+    sd = np.hypot(bw, sig)
+    if np.any(sd <= 0):
+        msgs.append("Uncertainty-aware KDE: zero kernel width; supply positive uncertainty.")
+        return None, None
+    xs = np.linspace(edges[0], edges[-1], 300)
+    ys = np.zeros(len(xs))
+    for i in range(0, len(x), 4096):
+        s = sd[i:i+4096]
+        ys += (np.exp(-.5*((xs[:,None]-x[None,i:i+4096])/s)**2)/s).sum(axis=1)
+    ys /= len(x)*np.sqrt(2*np.pi)
+    if not density:
+        ys *= np.histogram(x, edges)[0].sum()*np.diff(edges).mean()
+    return xs, ys
+
+
 def _hist(ax, fig, df, c, series, colors, msgs):
     keep = ~df.index.isin([int(r) for r in c.get("excluded", [])])
     vals = [pd.to_numeric(df.loc[keep, s["y"]], errors="coerce").dropna() for s in series]
@@ -1516,6 +1583,24 @@ def _hist(ax, fig, df, c, series, colors, msgs):
                    linewidth=edgewidth, label=lbl, zorder=2)
         else:
             ax.stairs(h, edges, color=col, linewidth=c.get("linewidth", 1.2), label=lbl, zorder=2)
+        interval = _hist_count_interval(counts, c.get("histunc", "none")) if c.get("histunc", "none") != "none" else None
+        if interval is not None and (not density or counts.sum()):
+            lo, hi = interval
+            factor = 1/(counts.sum()*widths) if density else 1
+            ax.errorbar(edges[:-1]+widths/2, h,
+                        yerr=np.maximum(0, np.vstack((counts-lo, hi-counts))*factor),
+                        fmt="none", ecolor=c.get("histunccolor") or "#555555",
+                        elinewidth=_hist_option(c, "histuncwidth", .8, 0, 6),
+                        capsize=_hist_option(c, "histunccap", 2, 0, 10),
+                        alpha=_hist_option(c, "histuncalpha", 1, 0, 1), zorder=4)
+        if c.get("histblur"):
+            xs, ys = _hist_blur_curve(v, df, c, edges, density, msgs)
+            if xs is not None:
+                ax.plot(xs, ys, color=c.get("histblurcolor") or "#d55e00",
+                        linewidth=_hist_option(c, "histblurwidth", 1.5, 0, 6),
+                        linestyle=LINESTYLES.get(c.get("histblurls") or "--", "--"),
+                        alpha=_hist_option(c, "histbluralpha", 1, 0, 1), zorder=3,
+                        label=(f"{lbl}: " if len(series)>1 else "")+"Uncertainty-aware KDE")
         if c.get("histkde"):
             scale = 1.0 if density else counts.sum() * widths.mean()
             xs, ys = _kde_curve(v.values, edges, _num(c.get("bw")) or 1, scale)

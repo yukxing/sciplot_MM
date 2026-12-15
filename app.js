@@ -1,7 +1,7 @@
 // SciPlot front end. All plotting happens in plotter.py (matplotlib via Pyodide);
 // this file handles the controls, file loading and the interactive overlay.
 
-const PY_VERSION = 44;          // bump with ?v= in index.html when plotter.py changes
+const PY_VERSION = 45;          // bump with ?v= in index.html when plotter.py changes
 const PREVIEW_DPI = 200;
 const LS_KEY = 'sciplot-settings';
 
@@ -810,6 +810,10 @@ function updateVisibility() {
   $('polspanRow').hidden = $('polstyle').value !== 'quarter';
   $('vecRows').hidden = !$('vector').checked || radial;
   $('histRows').hidden = !hist;
+  $('histuncStyle').hidden = $('histunc').value === 'none';
+  $('histblurRows').hidden = !$('histblur').checked;
+  $('histblurValue').hidden = $('histblursource').value === 'column';
+  $('histblurColumn').hidden = $('histblursource').value !== 'column';
   $('histfillcustom').hidden = $('histfill').value !== 'custom';
   $('binedgecustom').hidden = $('binedge').value !== 'custom';
   $('binwidthRow').hidden = $('binmode').value !== 'width';
@@ -888,6 +892,11 @@ function getConfig({ withExcluded = true } = {}) {
 
 function applyConfig(c, opts = {}) {
   const cols = {};
+  const uncertaintyDefaults = {histunc:'none',histunccolor:'#555555',histuncwidth:0.8,histunccap:2,histuncalpha:1,histblur:false,histblursource:'constant',histblurvalue:0.1,histblurcol:'',histblurlevel:'1',histblurbw:1,histblurcolor:'#d55e00',histblurwidth:1.5,histblurls:'--',histbluralpha:1};
+  for (const [id,v] of Object.entries(uncertaintyDefaults)) if (!(id in c)) {
+    if ($(id).type === 'checkbox') $(id).checked = v;
+    else $(id).value = v;
+  }
   // Older projects and panels have no custom major tick settings.
   for (const id of ['xmajorstep', 'ymajorstep', 'histfill', 'histfillalpha', 'binedgew']) if (!(id in c)) $(id).value = '';
   for (const el of cfgEls()) {

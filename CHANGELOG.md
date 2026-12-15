@@ -100,6 +100,15 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - Files: index.html, app.js, plotter.py.
 - Validation pending: single and multiple series, bin-statistic colours, saved projects and export.
 
+## Features 006–007 — Histogram counting uncertainty and uncertainty-aware KDE
+
+- Date: 2026-12-15
+- Status: Implemented; testing pending.
+- Counting intervals: Poisson sqrt(k), Garwood 95%, binomial SD and Wilson 95%; N is the in-range count per series. Independent error bar styling.
+- Independent Gaussian uncertainty-broadened KDE: constant, relative or column uncertainty, 1σ/2σ, separate bandwidth and line styling. Invalid rows omitted from this curve only.
+- Defaults off; count/density scaling supported. No browser, numerical or export tests completed.
+- Upstream status: Not submitted; separate PR branches pending.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.
