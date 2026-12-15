@@ -1461,6 +1461,43 @@ def _kde_curve(v, edges, bw_adjust, scale):
     return xs, dens * scale
 
 
+def _draw_fwhm(ax, xs, ys, c, msgs, label=""):
+    if not c.get("fwhmshow"):
+        return
+    x, y = np.asarray(xs, float), np.asarray(ys, float)
+    if len(x) < 3 or not np.all(np.isfinite(y)) or np.max(y) <= 0:
+        return
+    peak = int(np.argmax(y))
+    half = y[peak]/2
+    above = y >= half
+    left = peak
+    right = peak
+    while left > 0 and above[left-1]:
+        left -= 1
+    while right < len(y)-1 and above[right+1]:
+        right += 1
+    prefix = f"{label}: " if label else ""
+    if left == 0 or right == len(y)-1:
+        msgs.append(prefix+"FWHM unavailable: half-maximum crossing outside KDE domain.")
+        return
+    def cross(i, j):
+        return x[i]+(half-y[i])*(x[j]-x[i])/(y[j]-y[i])
+    a, b = cross(left-1, left), cross(right, right+1)
+    if above[:left].any() or above[right+1:].any():
+        msgs.append(prefix+"FWHM: disconnected half-maximum regions; highest peak region only.")
+    color = c.get("fwhmcolor") or "#333333"
+    alpha = _hist_option(c, "fwhmalpha", 1, 0, 1)
+    ax.plot([a,b], [half,half], color=color, alpha=alpha,
+            linewidth=_hist_option(c, "fwhmwidth", 1, 0, 6),
+            linestyle=LINESTYLES.get(c.get("fwhmls") or "-", "-"), zorder=5,
+            solid_capstyle="butt", label="_nolegend_")
+    if c.get("fwhmlabel", True):
+        ax.annotate(f"FWHM = {b-a:.3g}", ((a+b)/2,half), xytext=(0,4),
+                    textcoords="offset points", ha="center", va="bottom", color=color,
+                    alpha=alpha, fontsize=_hist_option(c, "fwhmfont", 8, 3, 30), zorder=6)
+    msgs.append(prefix+f"FWHM = {b-a:.6g} (half-height crossings {a:.6g}, {b:.6g})")
+
+
 def _hist_option(c, key, default, lo, hi):
     value = _num(c.get(key))
     return default if value is None or not np.isfinite(value) else float(np.clip(value, lo, hi))
@@ -1666,6 +1703,7 @@ def _hist(ax, fig, df, c, series, colors, msgs):
             if xs is not None:
                 kc, klw, kls = _kde_style(c, col if not colorby else "black")
                 ax.plot(xs, ys, color=kc, linewidth=klw, linestyle=kls, zorder=3)
+                _draw_fwhm(ax, xs, ys, c, msgs, lbl if len(series)>1 else '')
         if any(c.get(k) for k in ("refmean", "refmedian")) and len(v) and c.get("refaxis", "y") != "none":
             prefix = f"{lbl}: " if len(series) > 1 else ""
             _ref_lines(ax, v.values, None, {**c, "refwmean": False},
@@ -1706,9 +1744,19 @@ def _distribution(ax, df, c, series, colors, xcol, msgs):
                 msgs.append(f"{s['y']}: not enough distinct values for a KDE")
                 continue
             kc, klw, kls = _kde_style(c, colors[i])
+            before_lines, before_collections = len(ax.lines), len(ax.collections)
             sns.kdeplot(x=y, ax=ax, color=kc, fill=c.get("kdefill", True), linestyle=kls,
                         alpha=0.25 if c.get("kdefill", True) else 1, linewidth=klw,
                         bw_adjust=_num(c.get("bw")) or 1, label=s.get("label") or s["y"])
+            if c.get("fwhmshow"):
+                if len(ax.lines) > before_lines:
+                    xx, yy = ax.lines[-1].get_data()
+                    _draw_fwhm(ax, xx, yy, c, msgs, s.get("label") or s["y"])
+                elif len(ax.collections) > before_collections:
+                    verts = ax.collections[-1].get_paths()[0].vertices
+                    xx = np.unique(verts[:,0])
+                    yy = np.array([verts[verts[:,0]==v,1].max() for v in xx])
+                    _draw_fwhm(ax, xx, yy, c, msgs, s.get("label") or s["y"])
             if c.get("rug"):
                 sns.rugplot(x=y, ax=ax, color=colors[i], height=0.04, linewidth=0.6)
         return

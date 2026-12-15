@@ -462,6 +462,17 @@
           </div>
         </div>
       </details>
+<details class="sec" id="sec-fwhm" hidden><summary>FWHM</summary>
+<label class="check"><input type="checkbox" id="fwhmshow" data-cfg> Show FWHM</label>
+<div id="fwhmRows" hidden>
+<div class="row"><label for="fwhmcolor">Line colour</label><input type="color" id="fwhmcolor" data-cfg value="#333333"></div>
+<div class="row"><label for="fwhmwidth">Line width (pt)</label><input type="number" id="fwhmwidth" data-cfg value="1" min="0" max="6" step="0.1"></div>
+<div class="row"><label for="fwhmls">Line style</label><select id="fwhmls" data-cfg><option value="-">Solid</option><option value="--">Dashed</option><option value=":">Dotted</option><option value="-.">Dash-dot</option></select></div>
+<div class="row"><label for="fwhmalpha">Opacity</label><input type="number" id="fwhmalpha" data-cfg value="1" min="0" max="1" step="0.05"></div>
+<label class="check"><input type="checkbox" id="fwhmlabel" data-cfg checked> Show FWHM value</label>
+<div class="row"><label for="fwhmfont">Label size (pt)</label><input type="number" id="fwhmfont" data-cfg value="8" min="3" max="30" step="0.5"></div>
+<p class="hint">Standard KDE only. Width of the connected half-maximum region containing the highest peak; disconnected peaks are reported separately as a warning. Enable histogram KDE first.</p>
+</div></details>
       </div>
       <div class="ttpane" data-tt="axes" hidden>
       <details class="sec" id="sec-titles" open>
@@ -977,6 +988,6 @@
       Source and issues: <a href="https://github.com/malcmcmreal/sciplot">github.com/malcmcmreal/sciplot</a>.</p>
   </footer>
 
-  <script type="module" src="app.js?v=64"></script>
+  <script type="module" src="app.js?v=65"></script>
 </body>
 </html>

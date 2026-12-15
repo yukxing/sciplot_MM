@@ -130,6 +130,12 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - Uses union of valid non-excluded main-table series rows; other sheets not included. Default off.
 - Browser and export validation pending; upstream not submitted.
 
+## Feature 010 — KDE FWHM annotation
+
+- Date: 2026-12-16
+- Optional half-maximum horizontal segment and numeric label for standard KDE; configurable colour, width, style, opacity and label size. Linear interpolation of plotted KDE crossings; highest connected peak region, warning for disconnected regions or missing crossings.
+- Default off. Browser, filled KDE and export validation pending; upstream not submitted.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.

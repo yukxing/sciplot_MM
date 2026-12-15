@@ -1,7 +1,7 @@
 // SciPlot front end. All plotting happens in plotter.py (matplotlib via Pyodide);
 // this file handles the controls, file loading and the interactive overlay.
 
-const PY_VERSION = 48;          // bump with ?v= in index.html when plotter.py changes
+const PY_VERSION = 49;          // bump with ?v= in index.html when plotter.py changes
 const PREVIEW_DPI = 200;
 const LS_KEY = 'sciplot-settings';
 
@@ -811,6 +811,8 @@ function updateVisibility() {
   $('vecRows').hidden = !$('vector').checked || radial;
   $('histRows').hidden = !hist;
   $('subHistUncertainty').hidden = !hist;
+  $('sec-fwhm').hidden = !(hist || k === 'kde');
+  $('fwhmRows').hidden = !$('fwhmshow').checked;
   $('sec-inset').hidden = !['scatter','linemarkers','line','step'].includes(k);
   $('insetRows').hidden = !$('insetshow').checked;
   $('insetCustom').hidden = $('insetpos').value !== 'custom';
@@ -899,7 +901,7 @@ function getConfig({ withExcluded = true } = {}) {
 
 function applyConfig(c, opts = {}) {
   const cols = {};
-  const uncertaintyDefaults = {histunc:'none',histunccolor:'#555555',histuncwidth:0.8,histunccap:2,histuncalpha:1,histblur:false,histblursource:'constant',histblurvalue:0.1,histblurcol:'',histblurlevel:'1',histblurbw:1,histblurcolor:'#d55e00',histblurwidth:1.5,histblurls:'--',histbluralpha:1,histenv:false,histenvlevel:'95',histenvn:500,histenvseed:42,histenvcolor:'#d55e00',histenvalpha:0.2,histenvcentral:true,insetshow:false,insetcol:'',insetpos:'lr',insetx:.6,insety:.06,insetw:.32,inseth:.3,insetbinmode:'count',insetbins:15,insetbinwidth:'',insetcolor:'#729fc5',insetalpha:.5,insetedge:'#555555',insetedgew:.5,insetfont:6,insetxmin:'',insetxmax:'',insetymax:'',insetlabel:''};
+  const uncertaintyDefaults = {histunc:'none',histunccolor:'#555555',histuncwidth:0.8,histunccap:2,histuncalpha:1,histblur:false,histblursource:'constant',histblurvalue:0.1,histblurcol:'',histblurlevel:'1',histblurbw:1,histblurcolor:'#d55e00',histblurwidth:1.5,histblurls:'--',histbluralpha:1,histenv:false,histenvlevel:'95',histenvn:500,histenvseed:42,histenvcolor:'#d55e00',histenvalpha:0.2,histenvcentral:true,insetshow:false,insetcol:'',insetpos:'lr',insetx:.6,insety:.06,insetw:.32,inseth:.3,insetbinmode:'count',insetbins:15,insetbinwidth:'',insetcolor:'#729fc5',insetalpha:.5,insetedge:'#555555',insetedgew:.5,insetfont:6,insetxmin:'',insetxmax:'',insetymax:'',insetlabel:'',fwhmshow:false,fwhmcolor:'#333333',fwhmwidth:1,fwhmls:'-',fwhmalpha:1,fwhmlabel:true,fwhmfont:8};
   for (const [id,v] of Object.entries(uncertaintyDefaults)) if (!(id in c)) {
     if ($(id).type === 'checkbox') $(id).checked = v;
     else $(id).value = v;
