@@ -123,6 +123,13 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - Default off; 500 iterations; no new dependencies. Large datasets may render slowly.
 - Browser, numerical and export validation pending; upstream not submitted.
 
+## Feature 009 — Inset histogram
+
+- Date: 2026-12-15
+- Optional per-panel inset histogram for Cartesian XY plots; column, position, size, bins, colours, opacity, edge width, labels and axis limits configurable.
+- Uses union of valid non-excluded main-table series rows; other sheets not included. Default off.
+- Browser and export validation pending; upstream not submitted.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.

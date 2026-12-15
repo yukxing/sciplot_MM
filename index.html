@@ -332,6 +332,28 @@
 </div>
 <p class="hint">Gaussian measurement errors broaden the KDE; this is not a deconvolution. Invalid uncertainties are omitted from this curve only.</p>
 </div></details>
+<details class="sec" id="sec-inset" hidden><summary>Inset plot</summary>
+<label class="check"><input type="checkbox" id="insetshow" data-cfg> Show inset histogram</label>
+<div id="insetRows" hidden>
+<div class="row"><label for="insetcol">Data column</label><select id="insetcol" data-cfg data-col></select></div>
+<div class="row"><label for="insetpos">Position</label><select id="insetpos" data-cfg><option value="lr">Lower right</option><option value="ur">Upper right</option><option value="ul">Upper left</option><option value="ll">Lower left</option><option value="custom">Custom</option></select></div>
+<div id="insetCustom" hidden><div class="row"><label for="insetx">Left fraction</label><input type="number" id="insetx" data-cfg value="0.6" min="0" max="1" step="0.01"></div><div class="row"><label for="insety">Bottom fraction</label><input type="number" id="insety" data-cfg value="0.06" min="0" max="1" step="0.01"></div></div>
+<div class="row"><label for="insetw">Width fraction</label><input type="number" id="insetw" data-cfg value="0.32" min="0.1" max="0.9" step="0.01"></div>
+<div class="row"><label for="inseth">Height fraction</label><input type="number" id="inseth" data-cfg value="0.3" min="0.1" max="0.9" step="0.01"></div>
+<div class="row"><label for="insetbinmode">Bins</label><select id="insetbinmode" data-cfg><option value="count">Number</option><option value="width">Width</option></select></div>
+<div class="row"><label for="insetbins">Number of bins</label><input type="number" id="insetbins" data-cfg value="15" min="1" max="200" step="1"></div>
+<div class="row"><label for="insetbinwidth">Bin width</label><input type="number" id="insetbinwidth" data-cfg min="0" step="any" placeholder="auto"></div>
+<div class="row"><label for="insetcolor">Fill colour</label><input type="color" id="insetcolor" data-cfg value="#729fc5"></div>
+<div class="row"><label for="insetalpha">Fill opacity</label><input type="number" id="insetalpha" data-cfg value="0.5" min="0" max="1" step="0.05"></div>
+<div class="row"><label for="insetedge">Edge colour</label><input type="color" id="insetedge" data-cfg value="#555555"></div>
+<div class="row"><label for="insetedgew">Edge width (pt)</label><input type="number" id="insetedgew" data-cfg value="0.5" min="0" max="5" step="0.1"></div>
+<div class="row"><label for="insetfont">Font size (pt)</label><input type="number" id="insetfont" data-cfg value="6" min="3" max="20" step="0.5"></div>
+<div class="row"><label for="insetxmin">X minimum</label><input type="number" id="insetxmin" data-cfg step="any" placeholder="auto"></div>
+<div class="row"><label for="insetxmax">X maximum</label><input type="number" id="insetxmax" data-cfg step="any" placeholder="auto"></div>
+<div class="row"><label for="insetymax">Count maximum</label><input type="number" id="insetymax" data-cfg min="0" step="any" placeholder="auto"></div>
+<div class="row"><label for="insetlabel">X label</label><input id="insetlabel" data-cfg placeholder="column name"></div>
+<p class="hint">Uses valid, non-excluded rows of the main-table plotted series (union, no duplicates). Position and size are fractions of the main axes.</p>
+</div></details>
       </div>
       <div class="ttpane" data-tt="stats" hidden>
       <details class="sec" id="sec-stats" open>
@@ -955,6 +977,6 @@
       Source and issues: <a href="https://github.com/malcmcmreal/sciplot">github.com/malcmcmreal/sciplot</a>.</p>
   </footer>
 
-  <script type="module" src="app.js?v=63"></script>
+  <script type="module" src="app.js?v=64"></script>
 </body>
 </html>

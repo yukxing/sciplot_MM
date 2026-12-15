@@ -2628,6 +2628,64 @@ def _major_ticks(ax, c, kind, msgs):
         axis.set_major_locator(_SafeMajorLocator(step))
 
 
+def _inset_hist(ax, c, df, series, xcol, msgs):
+    col = c.get("insetcol") or (series[0]["y"] if series else None)
+    if col not in df.columns:
+        msgs.append("Inset histogram: choose a data column.")
+        return
+    keep = np.zeros(len(df), dtype=bool)
+    for s in series:
+        if s.get("source"):
+            continue
+        valid = pd.to_numeric(df[s["y"]], errors="coerce").notna()
+        if xcol and pd.api.types.is_numeric_dtype(df[xcol]):
+            valid &= df[xcol].notna()
+        keep |= valid.to_numpy()
+    keep &= ~df.index.isin([int(r) for r in c.get("excluded", [])])
+    v = pd.to_numeric(df.loc[keep, col], errors="coerce").to_numpy(dtype=float)
+    v = v[np.isfinite(v)]
+    if not len(v):
+        msgs.append("Inset histogram: no valid main-table observations.")
+        return
+    opt = lambda key, default, lo, hi: _hist_option(c, key, default, lo, hi)
+    w, h = opt("insetw", .32, .1, .9), opt("inseth", .3, .1, .9)
+    pos = c.get("insetpos", "lr")
+    if pos == "custom":
+        x, y = opt("insetx", .6, 0, 1-w), opt("insety", .06, 0, 1-h)
+    else:
+        x = .04 if pos.endswith("l") else .96-w
+        y = .06 if pos.startswith("l") else .96-h
+    lo, hi = _num(c.get("insetxmin")), _num(c.get("insetxmax"))
+    if lo is not None and hi is not None and lo >= hi:
+        msgs.append("Inset histogram: X minimum must be below maximum.")
+        return
+    bins = int(opt("insetbins", 15, 1, 200))
+    if c.get("insetbinmode") == "width":
+        step = _num(c.get("insetbinwidth"))
+        if step is None or not np.isfinite(step) or step <= 0:
+            msgs.append("Inset histogram: enter a positive bin width.")
+            return
+        left = np.floor(v.min()/step)*step
+        count = max(1, int(np.ceil((v.max()-left)/step)))
+        if count > 2000:
+            msgs.append("Inset histogram: bin width produces more than 2000 bins.")
+            return
+        bins = left + np.arange(count+1)*step
+    ia = ax.inset_axes([x, y, w, h], zorder=6)
+    ia.set_facecolor("white")
+    ia.hist(v, bins=bins, color=matplotlib.colors.to_rgba(c.get("insetcolor") or "#729fc5", opt("insetalpha", .5, 0, 1)),
+            edgecolor=c.get("insetedge") or "#555555", linewidth=opt("insetedgew", .5, 0, 5))
+    fs = opt("insetfont", 6, 3, 20)
+    ia.set_xlabel(c.get("insetlabel") or col, fontsize=fs, labelpad=1)
+    ia.set_ylabel("Count", fontsize=fs, labelpad=1)
+    ia.tick_params(labelsize=fs, length=2, pad=1)
+    ia.locator_params(axis="both", nbins=4)
+    if lo is not None or hi is not None:
+        ia.set_xlim(left=lo, right=hi)
+    ymax = _num(c.get("insetymax"))
+    ia.set_ylim(bottom=0, top=ymax if ymax is not None and ymax > 0 else None)
+
+
 def draw_panel(fig, ax, c, df, groups):
     """Draw one plot (all of a panel's settings) into existing axes. Returns (msgs, points)."""
     msgs, points, extra = [], [], []
@@ -2741,6 +2799,8 @@ def draw_panel(fig, ax, c, df, groups):
 
     # ---- legend
     _legend(fig, ax, c, series, extra)
+    if c.get('insetshow') and kind in ('scatter', 'linemarkers', 'line', 'step'):
+        _inset_hist(ax, c, df, series, xcol, msgs)
 
     if kind in CATEGORICAL:
         ax.tick_params(axis="x", which="both", top=False, bottom=kind == "bar")
