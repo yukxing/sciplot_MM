@@ -116,6 +116,13 @@ Existing saved hidden keys that previously collapsed numeric IDs may need to be 
 - Moved Uncertainty to the bottom of Plot, visible for histograms only.
 - Browser and numerical validation pending.
 
+## Feature 008 — KDE uncertainty envelope
+
+- Date: 2026-12-15
+- Optional pointwise 68%/95% Monte Carlo measurement-error envelope, fixed baseline bandwidth, reproducible seed, independent fill styling and central curve visibility.
+- Default off; 500 iterations; no new dependencies. Large datasets may render slowly.
+- Browser, numerical and export validation pending; upstream not submitted.
+
 ## Contribution workflow
 
 - Keep fork `main` aligned with upstream; use `YX` for the deployed working version.

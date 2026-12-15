@@ -320,6 +320,16 @@
 <div class="row"><label for="histblurwidth">Line width (pt)</label><input type="number" id="histblurwidth" data-cfg value="1.5" min="0" max="6" step="0.1"></div>
 <div class="row"><label for="histblurls">Line style</label><select id="histblurls" data-cfg ><option value="--">Dashed</option><option value="-">Solid</option><option value=":">Dotted</option><option value="-.">Dash-dot</option></select></div>
 <div class="row"><label for="histbluralpha">Opacity</label><input type="number" id="histbluralpha" data-cfg value="1" min="0" max="1" step="0.05"></div>
+<label class="check"><input type="checkbox" id="histenv" data-cfg> Show uncertainty envelope</label>
+<div id="histenvRows" hidden>
+<div class="row"><label for="histenvlevel">Envelope level</label><select id="histenvlevel" data-cfg><option value="95">95%</option><option value="68">68%</option></select></div>
+<div class="row"><label for="histenvn">Monte Carlo iterations</label><input type="number" id="histenvn" data-cfg value="500" min="20" max="2000" step="50"></div>
+<div class="row"><label for="histenvseed">Random seed</label><input type="number" id="histenvseed" data-cfg value="42" min="0" max="4294967295" step="1"></div>
+<div class="row"><label for="histenvcolor">Envelope colour</label><input type="color" id="histenvcolor" data-cfg value="#d55e00"></div>
+<div class="row"><label for="histenvalpha">Envelope opacity</label><input type="number" id="histenvalpha" data-cfg value="0.2" min="0" max="1" step="0.05"></div>
+<label class="check"><input type="checkbox" id="histenvcentral" data-cfg checked> Show central curve</label>
+<p class="hint">Pointwise measurement-error intervals, not sampling confidence intervals. Fixed bandwidth; independent Gaussian perturbations. Large datasets may render slowly.</p>
+</div>
 <p class="hint">Gaussian measurement errors broaden the KDE; this is not a deconvolution. Invalid uncertainties are omitted from this curve only.</p>
 </div></details>
       </div>
@@ -945,6 +955,6 @@
       Source and issues: <a href="https://github.com/malcmcmreal/sciplot">github.com/malcmcmreal/sciplot</a>.</p>
   </footer>
 
-  <script type="module" src="app.js?v=62"></script>
+  <script type="module" src="app.js?v=63"></script>
 </body>
 </html>

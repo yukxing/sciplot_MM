@@ -1529,13 +1529,13 @@ def _hist_blur_curve(v, df, c, edges, density, msgs):
         col = c.get("histblurcol")
         if col not in df.columns:
             msgs.append("Uncertainty-aware KDE: select an uncertainty column.")
-            return None, None
+            return None, None, None
         sig = pd.to_numeric(df.loc[v.index, col], errors="coerce").to_numpy(dtype=float)
     else:
         value = _num(c.get("histblurvalue"))
         if value is None or not np.isfinite(value) or value < 0:
             msgs.append("Uncertainty-aware KDE: enter a non-negative uncertainty.")
-            return None, None
+            return None, None, None
         sig = np.abs(x)*value/100 if source == "relative" else np.full(len(x), value)
     sig = sig / (2 if str(c.get("histblurlevel")) == "2" else 1)
     ok = np.isfinite(x) & np.isfinite(sig) & (sig >= 0)
@@ -1543,13 +1543,13 @@ def _hist_blur_curve(v, df, c, edges, density, msgs):
         msgs.append(f"Uncertainty-aware KDE: {int((~ok).sum())} invalid rows omitted.")
     x, sig = x[ok], sig[ok]
     if not len(x):
-        return None, None
+        return None, None, None
     bw = (1.06*np.std(x, ddof=1)*len(x)**(-.2) if len(x)>1 else 0)
     bw *= _hist_option(c, "histblurbw", 1, .01, 100)
     sd = np.hypot(bw, sig)
     if np.any(sd <= 0):
         msgs.append("Uncertainty-aware KDE: zero kernel width; supply positive uncertainty.")
-        return None, None
+        return None, None, None
     xs = np.linspace(edges[0], edges[-1], 300)
     ys = np.zeros(len(xs))
     for i in range(0, len(x), 4096):
@@ -1558,7 +1558,27 @@ def _hist_blur_curve(v, df, c, edges, density, msgs):
     ys /= len(x)*np.sqrt(2*np.pi)
     if not density:
         ys *= np.histogram(x, edges)[0].sum()*np.diff(edges).mean()
-    return xs, ys
+    envelope = None
+    if c.get("histenv"):
+        if bw <= 0:
+            msgs.append("KDE envelope requires a positive baseline bandwidth.")
+        else:
+            niter = int(_hist_option(c, "histenvn", 500, 20, 2000))
+            seed = int(_hist_option(c, "histenvseed", 42, 0, 4294967295))
+            rng = np.random.default_rng(seed)
+            curves = np.empty((niter, len(xs)))
+            scale = 1.0 if density else np.histogram(x, edges)[0].sum()*np.diff(edges).mean()
+            norm = len(x)*bw*np.sqrt(2*np.pi)
+            for r in range(niter):
+                draw = x + rng.normal(size=len(x))*sig
+                total = np.zeros(len(xs))
+                for i in range(0, len(draw), 4096):
+                    total += np.exp(-0.5*((xs[:,None]-draw[None,i:i+4096])/bw)**2).sum(axis=1)
+                curves[r] = total*scale/norm
+            level = 68 if str(c.get("histenvlevel")) == "68" else 95
+            tail = (100-level)/2
+            envelope = (*np.percentile(curves, [tail, 100-tail], axis=0), level)
+    return xs, ys, envelope
 
 
 def _hist(ax, fig, df, c, series, colors, msgs):
@@ -1627,8 +1647,14 @@ def _hist(ax, fig, df, c, series, colors, msgs):
                         capsize=_hist_option(c, "histunccap", 2, 0, 10),
                         alpha=_hist_option(c, "histuncalpha", 1, 0, 1), zorder=4)
         if c.get("histblur"):
-            xs, ys = _hist_blur_curve(v, df, c, edges, density, msgs)
-            if xs is not None:
+            xs, ys, envelope = _hist_blur_curve(v, df, c, edges, density, msgs)
+            if envelope is not None:
+                low, high, level = envelope
+                ax.fill_between(xs, low, high, color=c.get("histenvcolor") or "#d55e00",
+                                alpha=_hist_option(c, "histenvalpha", .2, 0, 1),
+                                linewidth=0, zorder=2.5,
+                                label=(f"{lbl}: " if len(series)>1 else "")+f"{level}% uncertainty envelope")
+            if xs is not None and (not c.get("histenv") or c.get("histenvcentral", True)):
                 ax.plot(xs, ys, color=c.get("histblurcolor") or "#d55e00",
                         linewidth=_hist_option(c, "histblurwidth", 1.5, 0, 6),
                         linestyle=LINESTYLES.get(c.get("histblurls") or "--", "--"),
